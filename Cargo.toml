@@ -3,4 +3,12 @@ name = "harness"
 version = "0.1.0"
 edition = "2024"
 
+# A workspace groups several crates that are built together.
+# The root package (harness) is a member automatically.
+[workspace]
+members = ["harness-macros"]
+
 [dependencies]
+harness-macros = { version = "0.1.0", path = "harness-macros" }
+reqwest = { version = "0.13.5", features = ["blocking", "json"] }
+serde_json = "1.0.157"

@@ -1,0 +1,13 @@
+[package]
+name = "harness-macros"
+version = "0.1.0"
+edition = "2024"
+
+# This tells Cargo: "this crate is a compiler plugin that defines macros".
+# The compiler loads it and runs it while compiling the main crate.
+[lib]
+proc-macro = true
+
+[dependencies]
+quote = "1.0.47"
+syn = { version = "3.0.10", features = ["full"] }
