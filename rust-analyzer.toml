@@ -1,0 +1,4 @@
+# Applies to every rust-analyzer started in this project (VS Code, Claude Code, ...).
+# Build into target/rust-analyzer so it never locks the proc-macro DLL
+# that `cargo build` / `cargo test` need to overwrite (a Windows-only problem).
+cargo.targetDir = true

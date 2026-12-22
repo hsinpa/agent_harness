@@ -1,0 +1,5 @@
+{
+    // Give rust-analyzer its own build folder (target/rust-analyzer) so it
+    // never locks the proc-macro DLL that `cargo build` / `cargo test` rebuild.
+    "rust-analyzer.cargo.targetDir": true
+}
