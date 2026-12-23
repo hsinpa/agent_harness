@@ -26,13 +26,25 @@ features fast.
    harness, say what role it plays (for example: "this keeps the conversation
    history so the model sees earlier turns").
 5. **Keep dependencies minimal.** Currently `reqwest` (HTTP) and `serde_json`
-   (JSON). Ask before adding another crate.
+   (JSON), plus `syn` and `quote` in the macro crate. Ask before adding another
+   crate.
 
 ## Project layout
 
-- `src/main.rs` — the whole program right now: a REPL loop that reads a line
-  from stdin, sends it to the model, and prints the reply.
-- `Cargo.toml` — package manifest and dependencies.
+- `src/main.rs` — the conversation loop: reads user input, handles `/new`,
+  `/compact` and `exit`, and passes messages to the client.
+- `src/console.rs` — terminal output and the approval prompt.
+- `src/llm/client.rs` — the tool loop: sends requests and runs the tools the
+  model asks for.
+- `src/llm/api.rs` — converts between our types and the chat API's JSON.
+- `src/llm/memory.rs` — the conversation history.
+- `src/llm/system_prompt.rs` — builds the system prompt.
+- `src/llm/compact/` — replaces the history with a summary.
+- `src/llm/guardrail.rs` — which tools need the user's approval.
+- `src/llm/event.rs` — events the client reports to the console.
+- `src/llm/tools/` — the tools, the `Tool` trait, and the registry.
+- `harness-macros/` — the `#[tool]` macro crate.
+- `Cargo.toml` — package manifest, workspace, and dependencies.
 
 ## Commands
 
