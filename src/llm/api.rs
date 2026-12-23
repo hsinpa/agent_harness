@@ -6,7 +6,7 @@
 
 use serde_json::{Value, json};
 
-use super::{LLMMemory, MessageSlot, ToolCall};
+use super::{LLMMemory, MessageSlot, Role, ToolCall};
 
 /// One reply from the model, pulled out of the response JSON.
 pub struct ModelReply {
@@ -18,9 +18,16 @@ pub struct ModelReply {
     pub tool_calls: Vec<ToolCall>,
 }
 
-/// Build the JSON body for one request: model, whole conversation, and tools.
-pub fn request_body(model: &str, memory: &LLMMemory, tool_schemas: Vec<Value>) -> Value {
-    let messages: Vec<Value> = memory.all().iter().map(|slot| slot_to_json(slot)).collect();
+/// Build the JSON body for one request: model, system prompt, whole conversation, and tools.
+pub fn request_body(
+    model: &str,
+    system_prompt: &str,
+    memory: &LLMMemory,
+    tool_schemas: Vec<Value>,
+) -> Value {
+    // The system prompt always goes first, then the conversation after it.
+    let mut messages = vec![json!({ "role": Role::System.as_str(), "content": system_prompt })];
+    messages.extend(memory.all().iter().map(|slot| slot_to_json(slot)));
 
     json!({
         "model": model,

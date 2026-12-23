@@ -4,6 +4,7 @@ use serde_json::Value;
 
 use super::api::{self, ModelReply};
 use super::guardrail;
+use super::system_prompt;
 use super::tools::ToolRegistry;
 use super::{AgentEvent, Approval, LLMMemory, MessageSlot, Role, ToolCall};
 
@@ -13,6 +14,8 @@ pub struct LlmClient {
     url: String,
     /// Model name. The server runs in router mode, so every request must name one.
     model: String,
+    /// Standing instructions, sent at the start of every request.
+    system_prompt: String,
     /// The HTTP client, created once and reused for every request.
     http: reqwest::blocking::Client,
     /// The tools the model is allowed to call.
@@ -25,6 +28,8 @@ impl LlmClient {
         LlmClient {
             url: url.to_string(),
             model: model.to_string(),
+            // Built once, so the text stays the same and the server can reuse its cached work on it.
+            system_prompt: system_prompt::build(),
             http: reqwest::blocking::Client::new(),
             tools: ToolRegistry::new(),
         }
@@ -64,7 +69,7 @@ impl LlmClient {
 
     /// One round trip: send the conversation, get back the model's reply.
     fn send(&self, memory: &LLMMemory) -> Result<ModelReply, Box<dyn Error>> {
-        let body = api::request_body(&self.model, memory, self.tools.schemas());
+        let body = api::request_body(&self.model, &self.system_prompt, memory, self.tools.schemas());
 
         let response: Value = self
             .http

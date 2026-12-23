@@ -2,7 +2,7 @@ use std::rc::Rc;
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Role {
-    #[allow(dead_code)] // not used yet: for a system prompt later
+    /// Standing instructions from the harness, sent before the conversation.
     System,
     User,
     Assistant,

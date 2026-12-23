@@ -5,6 +5,7 @@ mod client;
 mod event;
 mod guardrail;
 mod memory;
+mod system_prompt;
 pub mod tools;
 
 pub use client::LlmClient;
