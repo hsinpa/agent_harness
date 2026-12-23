@@ -17,4 +17,10 @@ pub enum AgentEvent {
     Thinking(String),
     /// The model's final text answer for this turn.
     Reply(String),
+    /// How many tokens the last request and its reply used.
+    ContextUsed { tokens: u64 },
+    /// The context window is full, so the history is about to be summarized.
+    CompactStart,
+    /// The history was replaced with this summary.
+    Compacted { summary: String },
 }

@@ -35,19 +35,16 @@ pub struct ToolCall {
 
 #[derive(Debug, Clone)]
 pub struct MessageSlot {
-    // system, user, assistant or tool
     message_role: Role,
-
-    // readable body of message
     content: String,
 
-    // only from llm, its thinking process
+    /// Only from the model: its thinking.
     thinking_content: Option<String>,
 
-    // only from llm: the tools it asked to run (empty if none)
+    /// Only from the model: the tools it asked to run (empty if none).
     tool_calls: Vec<ToolCall>,
 
-    // only for Role::Tool: which tool call this is the result of
+    /// Only for `Role::Tool`: which tool call this is the result of.
     tool_call_id: Option<String>,
 }
 impl MessageSlot {
@@ -100,8 +97,10 @@ impl MessageSlot {
     }
 }
 
+/// Cloning is cheap: it copies the `Rc` pointers, not the messages themselves.
+#[derive(Clone)]
 pub struct LLMMemory {
-    // the whole conversation, oldest message first
+    /// The whole conversation, oldest message first.
     memories: Vec<Rc<MessageSlot>>,
 }
 
@@ -118,7 +117,26 @@ impl LLMMemory {
         self.memories.push(Rc::new(slot));
     }
 
-    #[allow(dead_code)] // not used yet: for a `/clear` command later
+    /// A copy where every message longer than `max_chars` is cut down to that length.
+    pub fn shortened(&self, max_chars: usize) -> Self {
+        let memories = self
+            .memories
+            .iter()
+            .map(|slot| {
+                if slot.content.chars().count() <= max_chars {
+                    return Rc::clone(slot); // short enough: share the same message
+                }
+                let mut short = MessageSlot::clone(slot);
+                // Count in `chars`, not bytes: cutting inside a multi-byte character would panic.
+                short.content = slot.content.chars().take(max_chars).collect();
+                short.content.push_str("\n[cut: too long for the context window]");
+                Rc::new(short)
+            })
+            .collect();
+
+        LLMMemory { memories }
+    }
+
     pub fn clear(&mut self) {
         self.memories.clear();
     }
