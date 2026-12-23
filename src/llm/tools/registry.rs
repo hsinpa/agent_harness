@@ -1,6 +1,6 @@
 use serde_json::{Value, json};
 
-use super::{ListTool, ReadTool, Tool, WriteTool};
+use super::{ListTool, ReadTool, ShellTool, Tool, WriteTool};
 
 /// The set of tools the model is allowed to call.
 /// It can describe them to the model (`schemas`) and run one by name (`run`).
@@ -14,7 +14,12 @@ impl ToolRegistry {
     /// A registry holding every tool we have. Add new tools here.
     pub fn new() -> Self {
         ToolRegistry {
-            tools: vec![Box::new(ReadTool), Box::new(ListTool), Box::new(WriteTool)],
+            tools: vec![
+                Box::new(ReadTool),
+                Box::new(ListTool),
+                Box::new(WriteTool),
+                Box::new(ShellTool),
+            ],
         }
     }
 

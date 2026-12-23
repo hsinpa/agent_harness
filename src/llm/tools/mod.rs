@@ -8,11 +8,13 @@ use serde_json::Value;
 mod list;
 mod read;
 mod registry;
+mod shell;
 mod write;
 
 pub use list::ListTool;
 pub use read::ReadTool;
 pub use registry::ToolRegistry;
+pub use shell::ShellTool;
 pub use write::WriteTool;
 
 /// What every tool must provide. The `#[tool]` macro writes this impl for you.
@@ -23,7 +25,7 @@ pub trait Tool {
     /// What the tool does, shown to the model so it knows when to use it.
     fn description(&self) -> &str;
 
-    /// JSON schema of the arguments, e.g. `{ "path": { "type": "string" } }`.
+    /// JSON schema of the arguments: an object with "type", "properties" and "required".
     fn parameters(&self) -> Value;
 
     /// Run the tool. `args` is the model's arguments, already parsed from its
@@ -50,5 +52,17 @@ impl ToolParam for String {
 
     fn from_json(value: &Value) -> Option<Self> {
         value.as_str().map(|s| s.to_string())
+    }
+}
+
+/// A whole number that is not negative, e.g. a line number.
+impl ToolParam for usize {
+    fn json_type() -> &'static str {
+        "integer"
+    }
+
+    fn from_json(value: &Value) -> Option<Self> {
+        // JSON gives a `u64`. `try_from` fails instead of cutting off a number that is too big.
+        value.as_u64().and_then(|n| usize::try_from(n).ok())
     }
 }

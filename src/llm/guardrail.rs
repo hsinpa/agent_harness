@@ -5,7 +5,7 @@
 //! asking the user is the job of the `approve` callback passed to `chat`.
 
 /// Tools that need the user's approval before they run. Add tool names here.
-const GUARDED_TOOLS: &[&str] = &["write"];
+const GUARDED_TOOLS: &[&str] = &["write", "shell"];
 
 /// The user's decision about one guarded tool call.
 pub enum Approval {
